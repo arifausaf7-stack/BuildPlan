@@ -1,4 +1,7 @@
 import type { NotificationSettings } from '../types/workout';
+import { withBasePath } from './paths';
+
+const NOTIFICATION_ICON = withBasePath('pwa-192x192.png');
 
 export type BrowserNotificationSupport = 'granted' | 'denied' | 'default' | 'unsupported';
 
@@ -45,8 +48,8 @@ export async function sendBuildplanNotification(
       if (reg && typeof reg.showNotification === 'function') {
         await reg.showNotification(title, {
           body,
-          icon: '/pwa-192x192.png',
-          badge: '/pwa-192x192.png',
+          icon: NOTIFICATION_ICON,
+          badge: NOTIFICATION_ICON,
           tag,
         });
         return true;
@@ -54,7 +57,7 @@ export async function sendBuildplanNotification(
     }
     new Notification(title, {
       body,
-      icon: '/pwa-192x192.png',
+      icon: NOTIFICATION_ICON,
       tag,
     });
     return true;

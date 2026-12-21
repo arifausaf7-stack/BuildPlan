@@ -5,7 +5,16 @@ import { FirebaseErrorBoundary } from './components/FirebaseErrorBoundary';
 import './index.css';
 
 if (import.meta.env.PROD) {
-  registerSW({ immediate: true });
+  try {
+    registerSW({
+      immediate: true,
+      onRegisterError(error) {
+        console.warn('Service worker registration skipped:', error);
+      },
+    });
+  } catch (error) {
+    console.warn('Service worker unavailable:', error);
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

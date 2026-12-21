@@ -1,8 +1,10 @@
+import { withBasePath } from '../utils/paths';
+
 interface BrandLogoProps {
   size?: 'sm' | 'hero';
 }
 
-const LOGO_SRC = '/assets/aistudio/BUILDPLAN_Neon_Orbit_Logo_0ee78b82.png';
+const LOGO_SRC = withBasePath('assets/aistudio/BUILDPLAN_Neon_Orbit_Logo_0ee78b82.png');
 
 export function BrandLogo({ size = 'sm' }: BrandLogoProps) {
   if (size === 'hero') {

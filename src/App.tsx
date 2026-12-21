@@ -19,6 +19,7 @@ import { HabitsPage } from './pages/HabitsPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { DAILY_HABITS } from './data/routineTemplate';
+import { isBaseRootPathname, parseAppRoute, toAppHref } from './utils/paths';
 import { auth } from './firebase/config';
 import {
   batchUpsertWorkouts,
@@ -104,15 +105,6 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   '/leaderboard': 'Leaderboard — BUILDPLAN',
 };
 
-function parseAppRoute(pathname: string): AppRoute {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/timer') return '/timer';
-  if (clean === '/habits') return '/habits';
-  if (clean === '/routine') return '/routine';
-  if (clean === '/leaderboard') return '/leaderboard';
-  return '/calendar';
-}
-
 export default function App() {
   const [store, setStore] = useState<BuildModeState>(() => loadState());
   const [activeRoute, setActiveRoute] = useState<AppRoute>(() =>
@@ -161,8 +153,8 @@ export default function App() {
   // Sync URL on mount and browser back/forward navigation
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (window.location.pathname === '/' || window.location.pathname === '') {
-      window.history.replaceState({}, '', '/calendar');
+    if (isBaseRootPathname(window.location.pathname)) {
+      window.history.replaceState({}, '', toAppHref('/calendar'));
     }
     const onPopState = () => {
       setActiveRoute(parseAppRoute(window.location.pathname));
@@ -182,7 +174,7 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    window.history.pushState({}, '', route);
+    window.history.pushState({}, '', toAppHref(route));
     setActiveRoute(route);
     setSelectedDateKey(null);
     window.scrollTo(0, 0);

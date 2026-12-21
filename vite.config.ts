@@ -5,8 +5,21 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+function resolveBasePath(): string {
+  const raw = process.env.VITE_BASE_PATH?.trim();
+  if (!raw || raw === '/') return '/';
+  if (raw === '.' || raw === './') return './';
+  const withLeading = raw.startsWith('/') ? raw : `/${raw}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig(() => {
+  const base = resolveBasePath();
+  const assetPrefix = base === './' ? '' : base;
+  const manifestRoot = base === './' ? './' : base;
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -20,7 +33,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
-          id: '/',
+          id: manifestRoot,
           name: 'BUILDPLAN',
           short_name: 'BUILDPLAN',
           description: 'Plan Today. Build Tomorrow. Track workouts, customize daily habits, earn weekly points, and level up.',
@@ -28,24 +41,24 @@ export default defineConfig(() => {
           background_color: '#030816',
           display: 'standalone',
           orientation: 'portrait-primary',
-          start_url: '/',
-          scope: '/',
+          start_url: manifestRoot,
+          scope: manifestRoot,
           categories: ['health', 'fitness', 'lifestyle'],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${assetPrefix}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${assetPrefix}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${assetPrefix}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -55,7 +68,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
-          navigateFallback: '/index.html',
+          navigateFallback: base === './' ? 'index.html' : `${base}index.html`,
           navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
           cleanupOutdatedCaches: true,
         },
@@ -63,6 +76,22 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
+      // Emit GitHub Pages SPA fallback (404.html) and .nojekyll into dist/
+      {
+        name: 'github-pages-spa-files',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const indexHtml = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(distDir) && fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, path.resolve(distDir, '404.html'));
+            fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs still resolve
       // in production builds. Do not remove.
       {

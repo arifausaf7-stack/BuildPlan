@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { AppRoute } from '../types/workout';
+import { toAppHref } from '../utils/paths';
 import { BrandLogo } from './BrandLogo';
 import { InstallGuideModal } from './InstallGuideModal';
 
@@ -137,7 +138,7 @@ export function Header({
                           <span className="bp-nav-divider mx-1 hidden xl:block" aria-hidden="true" />
                         )}
                         <a
-                          href={item.route}
+                          href={toAppHref(item.route)}
                           aria-current={isActive ? 'page' : undefined}
                           onClick={(e) => handleNavClick(e, item.route)}
                           className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[12.5px] font-semibold transition-all xl:gap-2 xl:px-3.5 xl:text-sm ${
@@ -224,7 +225,7 @@ export function Header({
                   return (
                     <a
                       key={item.route}
-                      href={item.route}
+                      href={toAppHref(item.route)}
                       aria-current={isActive ? 'page' : undefined}
                       onClick={(e) => handleNavClick(e, item.route)}
                       className={`flex min-h-[38px] min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 text-[10px] font-semibold transition-all sm:flex-row sm:gap-1.5 sm:rounded-xl sm:px-2 sm:text-xs ${
