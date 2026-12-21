@@ -20,6 +20,8 @@ test('getNormalizedBase normalizes root, relative, and repo subpaths', () => {
 test('withBasePath prefixes public assets without double slashes', () => {
   assert.equal(withBasePath('/pwa-192x192.png', '/'), '/pwa-192x192.png');
   assert.equal(withBasePath('assets/aistudio/logo.png', '/'), '/assets/aistudio/logo.png');
+  assert.equal(withBasePath('/pwa-192x192.png', './'), './pwa-192x192.png');
+  assert.equal(withBasePath('assets/aistudio/logo.png', './'), './assets/aistudio/logo.png');
   assert.equal(withBasePath('/pwa-192x192.png', '/BUILDPLAN/'), '/BUILDPLAN/pwa-192x192.png');
   assert.equal(
     withBasePath('assets/aistudio/logo.png', '/BUILDPLAN/'),
